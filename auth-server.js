@@ -7,25 +7,46 @@ const app = express();
 const PORT = process.env.PORT || 3003;
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-key';
 
-// CORS Configuration
 app.use(cors({
   origin: function (origin, callback) {
     const allowedOrigins = [
       'http://localhost:3000',
+      'http://localhost:5173',
       'https://divasecretworld.net',
-      'https://semantq-sites-diva.onrender.com'
+      'https://www.divasecretworld.net',           // ADD THIS
+      'https://semantq-sites-diva.onrender.com',
+      'https://www.semantq-sites-diva.onrender.com' // ADD THIS
     ];
     
-    // Allow requests with no origin (like mobile apps)
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
+    // Allow requests with no origin (like mobile apps, curl, Postman)
+    if (!origin) {
+      return callback(null, true);
     }
+    
+    // Check exact match first
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    
+    // Optional: Allow subdomains dynamically
+    // This allows any subdomain of divasecretworld.net
+    const allowedPatterns = [
+      /^https:\/\/(.+\.)?divasecretworld\.net$/,
+      /^https:\/\/(.+\.)?semantq-sites-diva\.onrender\.com$/
+    ];
+    
+    for (const pattern of allowedPatterns) {
+      if (pattern.test(origin)) {
+        return callback(null, true);
+      }
+    }
+    
+    console.log(`CORS blocked: ${origin} not in allowed origins`);
+    callback(new Error('Not allowed by CORS'));
   },
-  credentials: true, // REQUIRED for cookies
-  methods: ['GET', 'POST', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Cookie', 'Origin']
 }));
 
 app.use(express.json());

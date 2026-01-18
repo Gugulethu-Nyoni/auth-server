@@ -1,0 +1,13 @@
+{
+  "name": "auth-poc",
+  "type": "module",
+  "scripts": {
+    "start": "node auth-server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "cookie-parser": "^1.4.7",
+    "jsonwebtoken": "^9.0.0"
+  }
+}
